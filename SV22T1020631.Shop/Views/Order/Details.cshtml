@@ -1,0 +1,171 @@
+@model IEnumerable<SV22T1020631.Models.Sales.OrderDetailViewInfo>
+@{
+    var order = ViewBag.Order as SV22T1020631.Models.Sales.Order;
+    ViewData["Title"] = "Chi tiết đơn hàng #" + order?.OrderID;
+}
+
+<style>
+    body {
+        font-size: 18px;
+        font-family: 'Roboto', sans-serif;
+        background-color: #f8f9fa;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    .card-header {
+        background: linear-gradient(45deg, #007bff, #0056b3);
+        color: #fff;
+    }
+
+        .card-header h5 {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+    .btn-outline-secondary {
+        font-size: 16px;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-secondary:hover {
+            background-color: #6c757d;
+            color: #fff;
+        }
+
+    h6 {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    table {
+        font-size: 16px;
+    }
+
+        table thead th {
+            background-color: #f1f3f5;
+            font-weight: bold;
+        }
+
+        table tbody tr:hover {
+            background-color: #f8f9fa;
+            transition: background 0.3s ease;
+        }
+
+    .badge {
+        font-size: 14px;
+        padding: 6px 12px;
+        border-radius: 8px;
+    }
+
+    .btn-danger {
+        font-size: 16px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+</style>
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-file-invoice me-2"></i>Chi tiết đơn hàng #@order?.OrderID</h5>
+            <a href="/Order/Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Quay lại</a>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h6 class="border-bottom pb-2">Thông tin khách hàng</h6>
+                    <p class="mb-1"><strong>Họ tên:</strong> @ViewBag.CustomerName</p>
+                    <p class="mb-1"><strong>Điện thoại:</strong> @ViewBag.CustomerPhone</p>
+                    <p class="mb-1"><strong>Địa chỉ nhận:</strong> @order?.DeliveryAddress, @order?.DeliveryProvince</p>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="border-bottom pb-2">Trạng thái đơn hàng</h6>
+                    <p class="mb-1"><strong>Ngày đặt:</strong> @order?.OrderTime.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p class="mb-1">
+                        <strong>Trạng thái:</strong>
+                        @switch ((int)order.Status)
+                        {
+                            case 1:
+                                <span class="badge bg-info">Chờ duyệt</span>
+                                break;
+                            case 2:
+                                <span class="badge bg-primary">Đã duyệt (Chờ giao)</span>
+                                break;
+                            case 3:
+                                <span class="badge bg-warning text-dark">Đang giao hàng</span>
+                                break;
+                            case 4:
+                                <span class="badge bg-success">Thành công</span>
+                                break;
+                            case -1:
+                                <span class="badge bg-danger">Đã hủy</span>
+                                break;
+                            case -2:
+                                <span class="badge bg-secondary">Bị từ chối</span>
+                                break;
+                            default:
+                                <span class="badge bg-dark">Không xác định</span>
+                                break;
+                        }
+                    </p>
+                    @if (order.ShipperID.HasValue)
+                    {
+                        <p class="mb-1"><strong>Người giao:</strong> @ViewBag.ShipperName (@ViewBag.ShipperPhone)</p>
+                    }
+                </div>
+            </div>
+
+            <h6 class="border-bottom pb-2">Danh sách sản phẩm</h6>
+            <div class="table-responsive">
+                <table class="table table-hover border">
+                    <thead>
+                        <tr>
+                            <th>Tên sản phẩm</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@((ViewBag.ProductNames as Dictionary<int, string>)?[item.ProductID])</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@item.SalePrice.ToString("N0") đ</td>
+                                <td class="text-end fw-bold">@((item.Quantity * item.SalePrice).ToString("N0")) đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light">
+                            <td colspan="3" class="text-end fw-bold">Tổng cộng:</td>
+                            <td class="text-end text-danger fw-bold fs-5">
+                                @Model.Sum(x => x.Quantity * x.SalePrice).ToString("N0") đ
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            @if ((int)order.Status == 1)
+            {
+                <div class="text-end mt-3">
+                    <form action="/Order/Cancel/@order.OrderID" method="post" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                        <button type="submit" class="btn btn-danger"><i class="fas fa-times me-1"></i>Hủy đơn hàng</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

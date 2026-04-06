@@ -1,0 +1,144 @@
+@model SV22T1020631.Models.Partner.AccountCustomer
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Hồ sơ của tôi";
+    var userDisplayName = HttpContextAccessor.HttpContext?.Session.GetString("UserDisplayName");
+}
+
+<style>
+    body {
+        font-size: 18px; /* chữ mặc định to hơn */
+        font-family: 'Roboto', sans-serif;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+        .card h5 {
+            font-size: 22px;
+        }
+
+    .list-group-item {
+        font-size: 18px;
+        padding: 14px 20px;
+        border-radius: 8px !important;
+        transition: background 0.3s ease;
+    }
+
+        .list-group-item:hover {
+            background: #f0f4ff;
+        }
+
+        .list-group-item i {
+            font-size: 18px;
+        }
+
+    .h6 {
+        font-size: 18px; /* chữ thông tin to hơn */
+    }
+
+    .form-label, label {
+        font-size: 16px;
+    }
+
+    .btn {
+        font-size: 16px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-primary:hover {
+        background: #007bff;
+        color: #fff;
+    }
+
+    .btn-outline-primary {
+        font-size: 16px;
+        padding: 8px 16px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row g-4">
+        @* --- CỘT TRÁI: MENU ĐIỀU HƯỚNG --- *@
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="text-center p-4 bg-light border-bottom">
+                        <div class="position-relative d-inline-block mb-3">
+                            <div class="rounded-circle bg-white shadow-sm d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                                <i class="fas fa-user-tie fa-4x text-primary"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-1">@userDisplayName</h5>
+                        <p class="text-muted small mb-0">Khách hàng thành viên</p>
+                    </div>
+                    <div class="list-group list-group-flush p-2">
+                        <a href="/Account/Profile" class="list-group-item list-group-item-action border-0 active rounded-3 mb-1">
+                            <i class="fas fa-user-circle me-3"></i>Thông tin cá nhân
+                        </a>
+                        <a href="/Account/ChangePassword" class="list-group-item list-group-item-action border-0 rounded-3 mb-1">
+                            <i class="fas fa-shield-alt me-3"></i>Đổi mật khẩu
+                        </a>
+                        <a href="/Account/Logout" class="list-group-item list-group-item-action border-0 rounded-3 text-danger">
+                            <i class="fas fa-sign-out-alt me-3"></i>Đăng xuất
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* --- CỘT PHẢI: CHI TIẾT THÔNG TIN --- *@
+        <div class="col-lg-8">
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success border-0 shadow-sm alert-dismissible fade show mb-4" role="alert">
+                    <i class="fas fa-check-circle me-2"></i> @TempData["Message"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="fas fa-address-card text-primary me-2"></i>THÔNG TIN TÀI KHOẢN
+                    </h5>
+                    <a href="/Account/EditProfile" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                        <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                    </a>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="text-muted small fw-bold text-uppercase">Họ tên khách hàng</label>
+                        <div class="h6 py-2 border-bottom">@Model.CustomerName</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small fw-bold text-uppercase">Tên liên hệ</label>
+                        <div class="h6 py-2 border-bottom">@Model.ContactName</div>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="text-muted small fw-bold text-uppercase">Email đăng nhập</label>
+                        <div class="h6 py-2 border-bottom text-primary">@Model.Email</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small fw-bold text-uppercase">Số điện thoại</label>
+                        <div class="h6 py-2 border-bottom">@(string.IsNullOrEmpty(Model.Phone) ? "Chưa cập nhật" : Model.Phone)</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small fw-bold text-uppercase">Tỉnh / Thành phố</label>
+                        <div class="h6 py-2 border-bottom">@Model.Province</div>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="text-muted small fw-bold text-uppercase">Địa chỉ giao hàng</label>
+                        <div class="h6 py-2 border-bottom">@Model.Address</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

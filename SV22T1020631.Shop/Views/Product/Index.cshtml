@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Tìm kiếm sản phẩm";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-12">
+            <h4 class="fw-bold text-uppercase">
+                @if (!string.IsNullOrEmpty(ViewBag.SearchValue))
+                {
+                    <span>Kết quả tìm kiếm cho: "@ViewBag.SearchValue"</span>
+                }
+                else
+                {
+                    <span>Tất cả sản phẩm</span>
+                }
+            </h4>
+            <hr />
+        </div>
+    </div>
+
+    @await Component.InvokeAsync("ProductList", new
+        {
+            searchValue = ViewBag.SearchValue,
+            categoryID = ViewBag.CategoryID,
+            minPrice = ViewBag.MinPrice,
+            maxPrice = ViewBag.MaxPrice,
+            page = ViewBag.Page
+        })
+</div>

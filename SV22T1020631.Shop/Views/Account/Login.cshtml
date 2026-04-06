@@ -1,0 +1,41 @@
+@model SV22T1020631.Models.Partner.AccountCustomer
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Đăng nhập";
+}
+
+<div class="mx-auto" style="width: 100%; max-width: 450px;">
+    <div class="card shadow border-0 p-4">
+        <h3 class="text-center fw-bold mb-4">ĐĂNG NHẬP</h3>
+
+        <form action="/Account/Login" method="post">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger small">
+                    @Html.ValidationSummary(true, "")
+                </div>
+            }
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Email</label>
+                <input type="email" name="email" class="form-control" placeholder="example@gmail.com" required autofocus>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Mật khẩu</label>
+                <input type="password" name="password" class="form-control" placeholder="******" required>
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">Đăng nhập</button>
+            </div>
+
+            <div class="text-center mt-3">
+                <span>Chưa có tài khoản? </span>
+                <a href="/Account/Register" class="text-decoration-none fw-bold">Đăng ký ngay</a>
+            </div>
+        </form>
+    </div>
+</div>

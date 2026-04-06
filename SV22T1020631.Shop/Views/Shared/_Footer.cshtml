@@ -1,0 +1,92 @@
+<style>
+    .footer {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255,255,255,0.2);
+        box-shadow: 0 -5px 25px rgba(0,0,0,0.1);
+        padding: 20px 0;
+        color: #333;
+    }
+
+    .footer-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .footer-left {
+        font-size: 14px;
+    }
+
+        .footer-left strong {
+            color: #ff4d6d;
+            font-weight: 600;
+        }
+
+    .footer-right {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 13px;
+    }
+
+    .footer-link {
+        text-decoration: none;
+        color: #555;
+        position: relative;
+        transition: 0.3s;
+    }
+
+        .footer-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -3px;
+            width: 0%;
+            height: 2px;
+            background: #ff4d6d;
+            transition: 0.3s;
+        }
+
+        .footer-link:hover {
+            color: #ff4d6d;
+        }
+
+            .footer-link:hover::after {
+                width: 100%;
+            }
+
+    .footer-icon {
+        font-size: 16px;
+        color: #555;
+        transition: 0.3s;
+    }
+
+        .footer-icon:hover {
+            color: #ff4d6d;
+            transform: translateY(-2px);
+        }
+</style>
+
+<footer class="footer mt-auto">
+    <div class="container footer-container">
+
+        <!-- Left -->
+        <div class="footer-left">
+            © 2026 <strong>Saki Shop</strong> — All rights reserved
+        </div>
+
+        <!-- Right -->
+        <div class="footer-right">
+            <a href="#" class="footer-link">Trang chủ</a>
+            <a href="#" class="footer-link">Sản phẩm</a>
+            <a href="#" class="footer-link">Liên hệ</a>
+
+            <i class="fab fa-facebook footer-icon"></i>
+            <i class="fab fa-github footer-icon"></i>
+        </div>
+
+    </div>
+</footer>

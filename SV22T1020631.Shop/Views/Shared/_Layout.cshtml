@@ -1,0 +1,104 @@
+﻿@{
+    //hàm ẩn các giao diện khi vào giao diện khác
+    
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var accountPages = new[] { "Login", "Register", "Profile", "ChangePassword", "History", "Details", "Cart", "Index" };
+
+    bool isAccountPage = (controller == "Account" && accountPages.Contains(action))
+                         || (controller == "Order" && accountPages.Contains(action))
+                         || (controller == "Product" && accountPages.Contains(action))
+                         || (controller == "Cart");
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Saki SHOP</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #18bc9c;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .main-content {
+            flex: 1;
+        }
+
+        .navbar-custom {
+            background-color: var(--primary-color);
+            border-bottom: 3px solid var(--accent-color);
+            padding: 10px 0;
+        }
+
+        .account-page-wrapper {
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            padding: 20px 0;
+            width: 100%;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border: 1px solid #eee !important;
+            border-radius: 12px;
+            height: 100%;
+            transition: 0.2s;
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("_Header")
+
+    <div class="container main-content">
+        <div class="row">
+            @if (!isAccountPage)
+            {
+                <aside class="col-lg-3 d-none d-lg-block">
+                    @await Html.PartialAsync("_Sidebar")
+                </aside>
+                <div class="col-lg-9">
+                    @RenderBody()
+                </div>
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="account-page-wrapper">
+                        @RenderBody()
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_Footer")
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

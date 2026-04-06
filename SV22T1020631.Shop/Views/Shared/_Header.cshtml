@@ -1,0 +1,179 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    var userId = HttpContextAccessor.HttpContext?.Session.GetInt32("UserId");
+    var userDisplayName = HttpContextAccessor.HttpContext?.Session.GetString("UserDisplayName");
+    bool isLogged = userId != null;
+}
+
+<input type="hidden" id="globalAuthStatus" value="@(isLogged ? "true" : "false")" />
+
+<style>
+    .navbar-custom {
+        background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        padding: 12px 0;
+    }
+
+    .navbar-brand {
+        font-size: 1.5rem;
+        letter-spacing: 1px;
+        color: #ffffff !important;
+        transition: 0.3s;
+    }
+
+        .navbar-brand:hover {
+            color: #22c55e !important;
+        }
+
+    .nav-icon {
+        color: #e2e8f0;
+        font-size: 18px;
+        transition: all 0.3s ease;
+    }
+
+        .nav-icon:hover {
+            color: #22c55e;
+            transform: translateY(-2px) scale(1.05);
+        }
+
+    .badge {
+        font-size: 0.65rem;
+        padding: 4px 6px;
+        box-shadow: 0 0 5px rgba(0,0,0,0.2);
+    }
+
+    .dropdown-menu {
+        border-radius: 10px;
+        overflow: hidden;
+        border: none;
+        min-width: 180px;
+    }
+
+    .dropdown-item {
+        font-size: 14px;
+        transition: 0.25s;
+    }
+
+        .dropdown-item:hover {
+            background-color: #f1f5f9;
+            color: #1e3a8a;
+            padding-left: 18px;
+        }
+
+    .dropdown-divider {
+        margin: 4px 0;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .navbar-brand {
+            font-size: 1.3rem;
+        }
+
+        .nav-icon {
+            font-size: 16px;
+        }
+    }
+</style>
+
+<header class="navbar-custom shadow-sm mb-4">
+    <div class="container d-flex align-items-center justify-content-between">
+
+        <!-- LOGO -->
+        <a href="/" class="navbar-brand text-white fw-bold d-flex align-items-center">
+            <i class="fas fa-store me-2"></i>SAKI SHOP
+        </a>
+
+        <!-- Spacer -->
+        <div class="flex-grow-1"></div>
+
+        <!-- ICON -->
+        <div class="d-flex align-items-center">
+
+            @if (isLogged) //kiểm tra đăng nhập
+            {
+                <a href="/Order/History" title="Lịch sử mua hàng" class="text-white text-decoration-none me-4 d-inline-block icon-hover">
+                    <div class="position-relative">
+                        <i class="fas fa-history fa-lg"></i>
+                    </div>
+                </a>
+
+                <!-- ĐƠN HÀNG -->
+                <a href="/Order/Index" class="text-decoration-none me-4">
+                    <div class="position-relative nav-icon">
+                        <i class="fas fa-file-invoice fa-lg"></i>
+                        <span id="order-badge"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-info">
+                        </span>
+                    </div>
+                </a>
+            }
+
+            <!-- GIỎ HÀNG -->
+            <a href="/Cart" class="text-decoration-none me-4">
+                <div class="position-relative nav-icon">
+                    <i class="fas fa-shopping-cart fa-lg"></i>
+                    <span id="cart-badge"
+                          class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        0
+                    </span>
+                </div>
+            </a>
+
+            <!-- TÀI KHOẢN -->
+            <div class="dropdown">
+                <a href="#" class="text-white text-decoration-none dropdown-toggle fw-semibold d-flex align-items-center"
+                   data-bs-toggle="dropdown">
+                    <i class="fas fa-user-circle fa-lg me-2"></i>
+                    @(isLogged ? userDisplayName : "Tài khoản")
+                </a>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow mt-2">
+                    @if (isLogged)
+                    {
+                        <li><a class="dropdown-item py-2" href="/Account/Profile">Hồ sơ cá nhân</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="/Account/Logout">Đăng xuất</a></li>
+                    }
+                    else
+                    {
+                        <li><a class="dropdown-item py-2" href="/Account/Login">Đăng nhập</a></li>
+                        <li><a class="dropdown-item py-2" href="/Account/Register">Đăng ký</a></li>
+                    }
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</header>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        updateCartBadge();
+    });
+
+    function updateCartBadge() {
+
+        // CART
+        $.ajax({
+            url: '/Cart/GetCartCount',
+            type: 'GET',
+            cache: false,
+            success: function (count) {
+                $('#cart-badge').text(count > 0 ? count : '0');
+            }
+        });
+
+        // ORDER
+        if ($('#globalAuthStatus').val() === 'true') {
+            $.ajax({
+                url: '/Order/GetOrderCount',
+                type: 'GET',
+                cache: false,
+                success: function (count) {
+                    $('#order-badge').text(count).hide().fadeIn(200);
+                }
+            });
+        }
+    }
+</script>

@@ -1,0 +1,135 @@
+@model IEnumerable<SV22T1020631.Models.Sales.Order>
+@{
+    ViewBag.Title = "Lịch sử mua hàng";
+    int currentStatus = ViewBag.CurrentStatus ?? 0;
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 0;
+    string searchValue = ViewBag.SearchValue ?? "";
+}
+
+<style>
+    body {
+        font-size: 18px;
+        font-family: 'Roboto', sans-serif;
+        background-color: #f8f9fa;
+    }
+
+    h3 {
+        font-size: 26px;
+        font-weight: bold;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    .nav-link {
+        font-size: 16px;
+        border-radius: 20px !important;
+        padding: 8px 18px;
+        transition: all 0.3s ease;
+    }
+
+        .nav-link:hover {
+            background-color: #e9ecef;
+        }
+
+    .page-link {
+        border-radius: 8px !important;
+        font-size: 16px;
+        padding: 8px 14px;
+    }
+
+    .page-item.active .page-link {
+        background-color: #007bff;
+        border-color: #007bff;
+        color: #fff;
+    }
+
+    .btn-outline-dark {
+        font-size: 16px;
+        padding: 8px 20px;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-dark:hover {
+            background-color: #343a40;
+            color: #fff;
+        }
+
+    .form-control {
+        font-size: 16px;
+        padding: 12px;
+    }
+
+    .btn-dark {
+        font-size: 16px;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="bg-white p-4 rounded shadow-sm mb-4 text-center border">
+        <h3 class="fw-bold mb-4">ĐƠN HÀNG CỦA BẠN</h3>
+
+        
+        <div class="d-flex justify-content-center overflow-auto py-2">
+            <div class="nav nav-pills flex-nowrap">
+                <a class="nav-link mx-1 @(currentStatus == 0 ? "active bg-dark text-white" : "text-dark border")" href="/Order/Index?status=0&searchValue=@searchValue">Tất cả</a>
+                <a class="nav-link mx-1 @(currentStatus == 1 ? "active bg-info text-white" : "text-dark border")" href="/Order/Index?status=1&searchValue=@searchValue">Chờ duyệt</a>
+                <a class="nav-link mx-1 @(currentStatus == 2 ? "active bg-primary text-white" : "text-dark border")" href="/Order/Index?status=2&searchValue=@searchValue">Đã duyệt</a>
+                <a class="nav-link mx-1 @(currentStatus == 3 ? "active bg-warning text-dark" : "text-dark border")" href="/Order/Index?status=3&searchValue=@searchValue">Đang giao</a>
+                <a class="nav-link mx-1 @(currentStatus == 4 ? "active bg-success text-white" : "text-dark border")" href="/Order/Index?status=4&searchValue=@searchValue">Hoàn tất</a>
+            </div>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            <div class="card mb-3 border-0 shadow-sm rounded-3">
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="fw-bold text-primary mb-1">#@item.OrderID</h5>
+                        <div class="text-muted small mb-2">@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
+                        <div class="small"><i class="fas fa-map-marker-alt text-danger me-2"></i>@item.DeliveryAddress</div>
+                    </div>
+                    <a href="/Order/Details/@item.OrderID" class="btn btn-outline-dark rounded-pill px-4 btn-sm">Chi tiết</a>
+                </div>
+            </div>
+        }
+
+        @if (totalPages > 1)
+        {
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" href="/Order/Index?page=@(currentPage - 1)&status=@currentStatus&searchValue=@searchValue">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link shadow-sm mx-1 rounded" href="/Order/Index?page=@i&status=@currentStatus&searchValue=@searchValue">@i</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link" href="/Order/Index?page=@(currentPage + 1)&status=@currentStatus&searchValue=@searchValue">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <div class="text-center py-5 bg-white rounded border">
+            <p class="text-muted mb-0">Bạn hiện không có đơn hàng nào trong mục này.</p>
+        </div>
+    }
+</div>

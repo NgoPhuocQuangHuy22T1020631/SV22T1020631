@@ -1,0 +1,190 @@
+<style>
+    .sidebar-card {
+        border-radius: 14px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+        .sidebar-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-card .card-body {
+            background: #ffffff;
+        }
+
+    /* SEARCH */
+    .sidebar-search input {
+        border-radius: 8px 0 0 8px;
+        border: 1px solid #e5e7eb;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+        .sidebar-search input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 6px rgba(37,99,235,0.4);
+        }
+
+    .sidebar-search button {
+        border-radius: 0 8px 8px 0;
+        background: linear-gradient(135deg, #1e3a8a, #2563eb);
+        border: none;
+        transition: 0.3s;
+    }
+
+        .sidebar-search button:hover {
+            background: #1e40af;
+            transform: scale(1.05);
+        }
+
+    .price-input {
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        font-size: 13px;
+        transition: all 0.3s ease;
+    }
+
+        .price-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 6px rgba(37,99,235,0.4);
+        }
+
+    /* HOME BUTTON */
+    .home-btn {
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+        .home-btn:hover {
+            background: #eff6ff;
+            transform: translateX(3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+    /* TITLE */
+    .sidebar-title {
+        font-size: 13px;
+        letter-spacing: 1px;
+        color: #1e3a8a;
+        text-transform: uppercase;
+    }
+
+    /* CATEGORY */
+    .category-item {
+        border-radius: 8px;
+        transition: all 0.25s ease;
+        font-size: 14px;
+        padding: 8px 12px;
+    }
+
+        .category-item:hover {
+            background: #f1f5f9;
+            transform: translateX(5px);
+            box-shadow: inset 2px 0 0 #2563eb;
+        }
+
+    .category-active {
+        background: #e0f2fe !important;
+        color: #1e3a8a !important;
+        font-weight: 600;
+        box-shadow: inset 3px 0 0 #1e3a8a;
+    }
+
+    .category-icon {
+        font-size: 10px;
+        opacity: 0.7;
+        transition: transform 0.3s ease;
+    }
+
+    .category-item:hover .category-icon {
+        transform: rotate(90deg);
+    }
+</style>
+
+
+<div class="sidebar-card card border-0 shadow-sm">
+    <div class="card-body p-3">
+
+        <!-- 🔍 SEARCH --> 
+        <form method="get" action="/Product" id="sidebarSearchForm" class="mb-3 sidebar-search">
+            <div class="input-group">
+                <input type="text" name="searchValue" class="form-control"
+                       placeholder="🔍 Tìm sản phẩm..." value="@ViewBag.SearchValue">
+
+                <button class="btn text-white">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+            <div class="row mt-2 g-2">
+                <div class="col-6">
+                    <input type="number" name="minPrice" class="form-control price-input"
+                           placeholder="Giá từ" value="@ViewBag.MinPrice">
+                </div>
+                <div class="col-6">
+                    <input type="number" name="maxPrice" class="form-control price-input"
+                           placeholder="Đến" value="@ViewBag.MaxPrice">
+                </div>
+            </div>
+        </form>
+
+        <!-- Trang chủ -->
+        <div class="mb-3">
+            <a href="/" class="btn btn-light w-100 text-start border py-2 px-3 d-flex align-items-center home-btn">
+                <i class="fas fa-home me-2 text-primary"></i>
+                <span class="fw-bold text-primary text-uppercase" style="font-size: 0.85rem;">
+                    Trang chủ
+                </span>
+            </a>
+        </div>
+
+        <!-- Tiêu đề -->
+        <div class="fw-bold mb-2 d-flex align-items-center sidebar-title">
+            <i class="fas fa-th-large me-2"></i>
+            Danh mục sản phẩm
+        </div>
+
+        <!-- DANH MỤC -->
+        <div class="list-group list-group-flush">
+            @{
+                var sidebarCategories = await SV22T1020631.BusinessLayers.CatalogDataService.ListCategoriesAsync(
+                new SV22T1020631.Models.Common.PaginationSearchInput { Page = 1, PageSize = 100 });
+            }
+
+            @if (sidebarCategories?.DataItems != null)
+            {
+                foreach (var item in sidebarCategories.DataItems)
+                {
+                    <a href="/Product?categoryID=@item.CategoryID&searchValue=@ViewBag.SearchValue&minPrice=@ViewBag.MinPrice&maxPrice=@ViewBag.MaxPrice"
+                       class="list-group-item list-group-item-action border-0 px-2 py-2 d-flex align-items-center category-item @(ViewBag.CategoryID == item.CategoryID ? "category-active" : "text-secondary")">
+                        <i class="fas fa-chevron-right me-2 category-icon"></i>
+                        @item.CategoryName
+                    </a>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("sidebarSearchForm").addEventListener("submit", function (e) {
+        let min = parseFloat(document.querySelector('[name="minPrice"]').value) || 0;
+        let max = parseFloat(document.querySelector('[name="maxPrice"]').value) || 0;
+
+        // 1️⃣ Kiểm tra giá âm
+        if (min < 0 || max < 0) {
+            alert("Giá sản phẩm không được là số âm!");
+            e.preventDefault();
+            return;
+        }
+
+        // 2️⃣ Kiểm tra logic: giá đến phải lớn hơn hoặc bằng giá từ
+        if (max > 0 && max < min) {
+            alert("Giá đến phải lớn hơn hoặc bằng giá từ!");
+            e.preventDefault();
+            return;
+        }
+    });
+</script>

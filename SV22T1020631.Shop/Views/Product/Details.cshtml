@@ -1,0 +1,206 @@
+@model SV22T1020631.Models.Catalog.Product
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+    var photos = ViewBag.Photos as List<SV22T1020631.Models.Catalog.ProductPhoto>;
+}
+
+<div class="d-flex justify-content-center my-5">
+    <div class="product-detail card border-0 shadow-lg p-4 rounded-4 w-100" style="max-width: 1000px;">
+        <div class="row g-4 justify-content-center">
+
+            <!-- ẢNH -->
+            <div class="col-md-5 text-center mx-auto">
+                <div class="image-box mb-3 mx-auto">
+                    <img id="mainImage"
+                         src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) || Model.Photo == "nophoto" ? "no-photo.png" : Model.Photo)"
+                         class="img-fluid main-img"
+                         onerror="this.src='/images/products/no-photo.png'">
+                </div>
+
+                @if (photos != null && photos.Count > 0)
+                {
+                    <div class="d-flex gap-2 overflow-auto pb-2 justify-content-center">
+                        @foreach (var p in photos)
+                        {
+                            <img src="~/images/products/@p.Photo"
+                                 class="thumb-img"
+                                 onclick="document.getElementById('mainImage').src = this.src">
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- THÔNG TIN -->
+            <div class="col-md-7 d-flex flex-column justify-content-between align-items-center align-items-md-start text-center text-md-start">
+
+                <div>
+                    <h2 class="fw-bold product-name">@Model.ProductName</h2>
+                    <h3 class="product-price">@Model.Price.ToString("N0") đ</h3>
+
+                    <!-- MÔ TẢ -->
+                    <div class="mt-4">
+                        <h6 class="fw-bold section-title">Mô tả sản phẩm</h6>
+                        <p class="text-muted product-desc">@Model.ProductDescription</p>
+                    </div>
+                </div>
+
+                <!-- ADD TO CART -->
+                <div class="cart-box mt-4 w-100">
+                    <form id="frmAddToCart" class="row g-3 align-items-end">
+
+                        <input type="hidden" name="productID" value="@Model.ProductID" />
+                        <input type="hidden" name="salePrice" value="@Model.Price" />
+
+                        <div class="col-sm-3">
+                            <label class="small fw-bold text-muted">Số lượng</label>
+                            <input type="number" name="quantity" value="1" min="1"
+                                   class="form-control text-center qty-input">
+                        </div>
+
+                        <div class="col-sm-9">
+                            <button type="button" onclick="handleDetailAddToCart()"
+                                    class="btn btn-buy w-100 fw-bold">
+                                <i class="fas fa-cart-plus me-2"></i>Thêm vào giỏ hàng
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* CARD */
+    .product-detail {
+        background: #fff;
+    }
+
+    /* IMAGE */
+    .image-box {
+        border-radius: 16px;
+        background: #f8fafc;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 400px;
+        box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .main-img {
+        max-height: 360px;
+        object-fit: contain;
+        transition: 0.3s;
+    }
+
+        .main-img:hover {
+            transform: scale(1.05);
+        }
+
+    /* THUMB */
+    .thumb-img {
+        width: 70px;
+        height: 70px;
+        border-radius: 10px;
+        object-fit: cover;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: 0.25s;
+    }
+
+        .thumb-img:hover {
+            border-color: #1e3a8a;
+            transform: scale(1.05);
+        }
+
+    /* TEXT */
+    .product-name {
+        color: #0f172a;
+    }
+
+    .product-price {
+        color: #ef4444;
+        font-weight: bold;
+        margin: 15px 0;
+    }
+
+    .section-title {
+        border-bottom: 2px solid #e5e7eb;
+        padding-bottom: 6px;
+        text-transform: uppercase;
+        font-size: 13px;
+    }
+
+    .product-desc {
+        white-space: pre-line;
+        font-size: 14px;
+    }
+
+    /* CART BOX */
+    .cart-box {
+        background: #f1f5f9;
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .qty-input {
+        border-radius: 8px;
+    }
+
+    /* BUTTON */
+    .btn-buy {
+        background: linear-gradient(135deg, #1e3a8a, #2563eb);
+        color: #fff;
+        border-radius: 10px;
+        padding: 12px;
+        transition: 0.3s;
+    }
+
+        .btn-buy:hover {
+            background: #1e40af;
+            transform: translateY(-2px);
+        }
+
+    /* RESPONSIVE */
+    @@media (max-width: 768px) {
+        .image-box
+
+    {
+        height: 280px;
+    }
+
+    .main-img {
+        max-height: 240px;
+    }
+
+    .text-center {
+        text-align: center !important;
+    }
+
+    }
+</style>
+
+<script>
+    function handleDetailAddToCart() {
+        var authStatus = document.getElementById('globalAuthStatus');
+        if (!authStatus || authStatus.value !== 'true') {
+            window.location.href = '/Account/Login';
+            return;
+        }
+
+        var formData = $('#frmAddToCart').serialize();
+        $.post('/Cart/AddToCart', formData, function () {
+            if (typeof updateCartBadge === "function") {
+                updateCartBadge();
+            }
+        }).fail(function () {
+            alert("Lỗi khi thêm vào giỏ hàng!");
+        });
+    }
+</script>

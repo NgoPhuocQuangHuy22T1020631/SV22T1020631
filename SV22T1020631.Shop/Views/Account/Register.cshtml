@@ -1,0 +1,167 @@
+@model SV22T1020631.Models.Partner.AccountCustomer
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Đăng ký tài khoản";
+}
+
+<div class="mx-auto" style="width: 100%; max-width: 850px; padding: 20px 0;">
+    <div class="card shadow border-0 p-4 rounded-4">
+        <h3 class="text-center fw-bold mb-2 text-uppercase text-primary">Đăng ký thành viên</h3>
+        <p class="text-center text-muted small mb-4">Vui lòng điền đầy đủ các thông tin có dấu <span class="text-danger">*</span></p>
+
+        <form action="/Account/Register" method="post" id="registerForm">
+            @Html.AntiForgeryToken()
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Họ và tên khách hàng <span class="text-danger">*</span></label>
+                    <input type="text" asp-for="CustomerName" class="form-control shadow-sm" required
+                           pattern=".*\S.*" title="Họ tên không được để trống hoặc chỉ chứa khoảng trắng"
+                           placeholder="Nguyễn Văn A">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Tên giao dịch (Liên hệ)</label>
+                    <input type="text" asp-for="ContactName" class="form-control shadow-sm" placeholder="Anh A">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Email (Tài khoản đăng nhập) <span class="text-danger">*</span></label>
+                <input type="email" asp-for="Email" class="form-control shadow-sm" required
+                       placeholder="email@example.com">
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Số điện thoại <span class="text-danger">*</span></label>
+                    @* Cập nhật quy tắc 10 số như yêu cầu trước *@
+                    <input type="tel" asp-for="Phone" class="form-control shadow-sm" required
+                           maxlength="10" pattern="0[0-9]{9}"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+                           title="Vui lòng nhập đúng 10 chữ số" placeholder="0xxxxxxxxx">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+                    @* Chuyển từ input sang select *@
+                    <select asp-for="Province" class="form-select shadow-sm" required>
+                        <option value="">-- Chọn Tỉnh/Thành --</option>
+                        <option value="An Giang">An Giang</option>
+                        <option value="Bà Rịa - Vũng Tàu">Bà Rịa - Vũng Tàu</option>
+                        <option value="Bắc Giang">Bắc Giang</option>
+                        <option value="Bắc Kạn">Bắc Kạn</option>
+                        <option value="Bạc Liêu">Bạc Liêu</option>
+                        <option value="Bắc Ninh">Bắc Ninh</option>
+                        <option value="Bến Tre">Bến Tre</option>
+                        <option value="Bình Định">Bình Định</option>
+                        <option value="Bình Dương">Bình Dương</option>
+                        <option value="Bình Phước">Bình Phước</option>
+                        <option value="Bình Thuận">Bình Thuận</option>
+                        <option value="Cà Mau">Cà Mau</option>
+                        <option value="Cần Thơ">Cần Thơ</option>
+                        <option value="Cao Bằng">Cao Bằng</option>
+                        <option value="Đà Nẵng">Đà Nẵng</option>
+                        <option value="Đắk Lắk">Đắk Lắk</option>
+                        <option value="Đắk Nông">Đắk Nông</option>
+                        <option value="Điện Biên">Điện Biên</option>
+                        <option value="Đồng Nai">Đồng Nai</option>
+                        <option value="Đồng Tháp">Đồng Tháp</option>
+                        <option value="Gia Lai">Gia Lai</option>
+                        <option value="Hà Giang">Hà Giang</option>
+                        <option value="Hà Nam">Hà Nam</option>
+                        <option value="Hà Nội">Hà Nội</option>
+                        <option value="Hà Tĩnh">Hà Tĩnh</option>
+                        <option value="Hải Dương">Hải Dương</option>
+                        <option value="Hải Phòng">Hải Phòng</option>
+                        <option value="Hậu Giang">Hậu Giang</option>
+                        <option value="Hòa Bình">Hòa Bình</option>
+                        <option value="Hưng Yên">Hưng Yên</option>
+                        <option value="Khánh Hòa">Khánh Hòa</option>
+                        <option value="Kiên Giang">Kiên Giang</option>
+                        <option value="Kon Tum">Kon Tum</option>
+                        <option value="Lai Châu">Lai Châu</option>
+                        <option value="Lâm Đồng">Lâm Đồng</option>
+                        <option value="Lạng Sơn">Lạng Sơn</option>
+                        <option value="Lào Cai">Lào Cai</option>
+                        <option value="Long An">Long An</option>
+                        <option value="Nam Định">Nam Định</option>
+                        <option value="Nghệ An">Nghệ An</option>
+                        <option value="Ninh Bình">Ninh Bình</option>
+                        <option value="Ninh Thuận">Ninh Thuận</option>
+                        <option value="Phú Thọ">Phú Thọ</option>
+                        <option value="Phú Yên">Phú Yên</option>
+                        <option value="Quảng Bình">Quảng Bình</option>
+                        <option value="Quảng Nam">Quảng Nam</option>
+                        <option value="Quảng Ngãi">Quảng Ngãi</option>
+                        <option value="Quảng Ninh">Quảng Ninh</option>
+                        <option value="Quảng Trị">Quảng Trị</option>
+                        <option value="Sóc Trăng">Sóc Trăng</option>
+                        <option value="Sơn La">Sơn La</option>
+                        <option value="Tây Ninh">Tây Ninh</option>
+                        <option value="Thái Bình">Thái Bình</option>
+                        <option value="Thái Nguyên">Thái Nguyên</option>
+                        <option value="Thanh Hóa">Thanh Hóa</option>
+                        <option value="Thừa Thiên Huế">Thừa Thiên Huế</option>
+                        <option value="Tiền Giang">Tiền Giang</option>
+                        <option value="TP Hồ Chí Minh">TP Hồ Chí Minh</option>
+                        <option value="Trà Vinh">Trà Vinh</option>
+                        <option value="Tuyên Quang">Tuyên Quang</option>
+                        <option value="Vĩnh Long">Vĩnh Long</option>
+                        <option value="Vĩnh Phúc">Vĩnh Phúc</option>
+                        <option value="Yên Bái">Yên Bái</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Địa chỉ chi tiết <span class="text-danger">*</span></label>
+                <input type="text" asp-for="Address" class="form-control shadow-sm" required
+                       pattern=".*\S.*" title="Vui lòng nhập địa chỉ cụ thể"
+                       placeholder="Số nhà, tên đường...">
+            </div>
+
+            <hr class="my-4">
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Mật khẩu <span class="text-danger">*</span></label>
+                    <input type="password" asp-for="Password" id="pass" class="form-control shadow-sm"
+                           required minlength="6" placeholder="Tối thiểu 6 ký tự">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                    <input type="password" name="confirmPassword" class="form-control shadow-sm"
+                           required placeholder="Nhập lại mật khẩu">
+
+                    @Html.ValidationMessage("confirmPassword", "", new { @class = "text-danger small" })
+                </div>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger py-2 small shadow-sm border-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    @Html.ValidationSummary(true, "")
+                </div>
+            }
+
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg shadow fw-bold">
+                    <i class="fas fa-user-plus me-2"></i>TẠO TÀI KHOẢN
+                </button>
+            </div>
+
+            <p class="text-center mt-4 mb-0">
+                Đã có tài khoản? <a href="/Account/Login" class="text-decoration-none fw-bold text-primary">Đăng nhập ngay</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('input[type="text"], input[type="email"]').forEach(input => {
+        input.addEventListener('blur', function() {
+            this.value = this.value.trim();
+        });
+    });
+</script>

@@ -1,0 +1,161 @@
+﻿@model IEnumerable<SV22T1020631.Models.Sales.Order>
+@{
+    ViewBag.Title = "Lịch sử mua hàng";
+}
+
+<style>
+    /* CSS để phóng to và căn chỉnh đẹp hơn */
+    .history-container {
+        max-width: 1000px; /* Giới hạn độ rộng để căn giữa đẹp hơn */
+        margin: 40px auto; /* Căn giữa màn hình */
+    }
+
+    .card-history {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .table-history {
+        font-size: 1.1rem; /* Phóng to cỡ chữ bảng */
+    }
+
+        .table-history thead th {
+            padding: 20px 15px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .table-history tbody td {
+            padding: 20px 15px;
+        }
+
+    .badge-status {
+        font-size: 0.9rem; /* Phóng to badge trạng thái */
+        padding: 8px 16px;
+        border-radius: 50px;
+    }
+
+    .btn-detail {
+        font-weight: 600;
+        padding: 8px 20px;
+        transition: 0.3s;
+    }
+
+        .btn-detail:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+        }
+
+    .empty-state i {
+        font-size: 5rem;
+        color: #dee2e6;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="container">
+    <div class="history-container">
+        <div class="card card-history overflow-hidden">
+            <div class="card-header bg-white py-4 border-bottom text-center">
+                <h2 class="mb-0 fw-bold text-dark">
+                    <i class="fas fa-history text-primary me-3"></i>LỊCH SỬ MUA HÀNG
+                </h2>
+                <p class="text-muted mt-2 mb-0">Xem lại danh sách các đơn hàng bạn đã hoàn tất hoặc đã hủy</p>
+            </div>
+
+            <div class="card-body p-0">
+                @if (Model != null && Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 table-history">
+                            <thead class="bg-light text-secondary">
+                                <tr>
+                                    <th class="ps-4">Mã đơn</th>
+                                    <th>Thời gian đặt</th>
+                                    <th>Hoàn tất lúc</th>
+                                    <th class="text-center">Trạng thái</th>
+                                    <th class="text-end pe-4">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <span class="fw-bold text-primary">#@item.OrderID</span>
+                                        </td>
+                                        <td>
+                                            <div class="text-dark">@item.OrderTime.ToString("dd/MM/yyyy")</div>
+                                            <small class="text-muted">@item.OrderTime.ToString("HH:mm")</small>
+                                        </td>
+                                        <td>
+                                            @if (item.FinishedTime.HasValue)
+                                            {
+                                                <div class="text-dark">@item.FinishedTime.Value.ToString("dd/MM/yyyy")</div>
+                                                <small class="text-muted">@item.FinishedTime.Value.ToString("HH:mm")</small>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">---</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if ((int)item.Status == 4)
+                                            {
+                                                <span class="badge bg-success-soft text-success border border-success badge-status">
+                                                    <i class="fas fa-check-circle me-1"></i> Thành công
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light text-muted border badge-status">
+                                                    <i class="fas fa-times-circle me-1"></i> Đã hủy
+                                                </span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <a href="/Order/Details/@item.OrderID" class="btn btn-primary rounded-pill btn-detail">
+                                                Xem chi tiết
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if (ViewBag.TotalPages > 1)
+                    {
+                        <div class="py-4 border-top bg-light">
+                            <nav aria-label="Page navigation">
+                                <ul class="pagination justify-content-center mb-0">
+                                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                                    {
+                                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "") mx-1">
+                                            <a class="page-link rounded-circle border-0 shadow-sm"
+                                               href="/Order/History?page=@i&searchValue=@ViewBag.SearchValue"
+                                               style="width: 40px; height: 40px; line-height: 25px; text-align: center;">@i</a>
+                                        </li>
+                                    }
+                                </ul>
+                            </nav>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-5 empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h4 class="text-dark fw-bold">Chưa có dữ liệu lịch sử</h4>
+                        <p class="text-muted px-5">Bạn chưa có đơn hàng nào đã hoàn tất hoặc bị hủy trong hệ thống của chúng tôi.</p>
+                        <a href="/" class="btn btn-primary px-5 py-2 mt-3 rounded-pill fw-bold">
+                            MUA SẮM NGAY <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
